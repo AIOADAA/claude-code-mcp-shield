@@ -124,7 +124,7 @@ class AuditTests(Workspace):
         run = report['runs'][0]
         driver = run['tool']['driver']
         self.assertEqual('claude-code-mcp-shield', driver['name'])
-        self.assertEqual('1.1.0', driver['version'])
+        self.assertEqual('1.2.0', driver['version'])
         result = run['results'][0]
         self.assertEqual(driver['rules'][0]['id'], result['ruleId'])
         self.assertTrue(result['message']['text'])

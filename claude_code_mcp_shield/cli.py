@@ -1,4 +1,5 @@
 import argparse
+from dataclasses import asdict
 import json
 from pathlib import Path
 import sys
@@ -8,6 +9,7 @@ from . import __version__
 from .guards.mcp_config import audit_mcp_config, create_lock, format_sarif, parse_json, verify_lock
 from .installer import atomic_write, update_settings
 from .policy import INVALID, evaluate_post, evaluate_pre, load_policy
+from .rules import RULES
 
 LIMIT = 2 * 1024 * 1024
 ERRORS = (ValueError, TypeError, OSError, RecursionError, OverflowError)
@@ -86,6 +88,28 @@ def _check(args):
     return int(not ok)
 
 
+def _catalog(args):
+    if args.action == 'explain':
+        rule = RULES.get(args.rule_id)
+        if rule is None:
+            print('Unknown rule ID. Run rules to list available IDs.', file=sys.stderr)
+            return 2
+        print(f'{rule.rule_id}: {rule.summary}\nLayer: {rule.layer}\nSeverity: {rule.severity}\n'
+              f'Rationale: {rule.rationale}\nFlagged: {rule.flagged}\nAllowed: {rule.allowed}\n'
+              f'Remediation: {rule.remediation}')
+        return 0
+    rows = [asdict(RULES[key]) for key in sorted(RULES)]
+    if args.json:
+        print(json.dumps({'count': len(rows), 'rules': rows}, sort_keys=True))
+    else:
+        columns = ('rule_id', 'layer', 'severity', 'summary')
+        rows.insert(0, {key: key for key in columns})
+        widths = {key: max(len(row[key]) for row in rows) for key in columns[:-1]}
+        for row in rows:
+            print('  '.join(row[key].ljust(widths.get(key, 0)) for key in columns))
+    return 0
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog='claude-code-mcp-shield')
     parser.add_argument('--version', action='version', version=__version__)
@@ -111,9 +135,13 @@ def main(argv=None):
         else:
             p.add_argument('--out' if action == 'lock' else '--lock', required=True, type=Path)
     commands.add_parser('doctor')
+    commands.add_parser('rules').add_argument('--json', action='store_true')
+    commands.add_parser('explain').add_argument('rule_id')
     commands.add_parser('demo').add_argument('--markdown-summary', action='store_true')
     args = parser.parse_args(argv)
     action = args.action
+    if action in ('rules', 'explain'):
+        return _catalog(args)
     if action.startswith('hook-'):
         return _hook(args)
     try:

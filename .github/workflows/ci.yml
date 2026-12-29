@@ -6,10 +6,17 @@ jobs:
   package:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.12'
+      - run: echo '{"mcpServers":{"docs":{"command":"npx","args":["docs"]}}}' > fixture.json
+      - uses: ./
+        with:
+          config-path: fixture.json
+          output-file: fixture.sarif
+      - run: python -c "import json; assert json.load(open('fixture.sarif'))['runs'][0]['results'][0]['ruleId'] == 'config.npx'"
       - run: python -m pip install build 'setuptools>=77.0.3'
       - run: python .github/check_package.py
   tests:
@@ -19,8 +26,9 @@ jobs:
         python-version: ["3.12"]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: ${{ matrix.python-version }}
       - run: python -m pip install .

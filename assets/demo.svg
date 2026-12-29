@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="380" viewBox="0 0 820 380" role="img" aria-labelledby="title desc">
+  <title id="title">claude-code-mcp-shield v1.2.0</title>
+  <desc id="desc">PreToolUse denies a read of .env and silently passes README.md. A SARIF audit reports an unpinned npx package.</desc>
+  <style>
+    text { font: 16px ui-monospace, Consolas, monospace; fill: #e2e8f0 }
+    .muted { fill: #a4b5cc } .accent { fill: #7dd3fc }
+    .label { font-size: 14px; font-weight: bold; letter-spacing: 1px }
+    .deny { fill: #fda4af } .pass { fill: #6ee7b7 } .warn { fill: #fcd68a }
+    @keyframes reveal { from { opacity: 0 } to { opacity: 1 } }
+    .step { animation: reveal .28s ease-out backwards }
+    .one { animation-delay: .3s } .two { animation-delay: 1.1s }
+    .three { animation-delay: 1.9s } .four { animation-delay: 2.6s }
+    @media (prefers-reduced-motion: reduce) { .step { animation: none; opacity: 1 } }
+  </style>
+  <rect x="1" y="1" width="818" height="378" rx="16" fill="#101927" stroke="#35445a"/>
+  <g transform="translate(34 31)">
+    <circle r="5" fill="#fb7185"/><circle cx="18" r="5" fill="#fbbf24"/><circle cx="36" r="5" fill="#34d399"/>
+  </g>
+  <text x="410" y="37" text-anchor="middle">claude-code-mcp-shield <tspan class="accent">v1.2.0</tspan></text>
+  <path d="M1 60H819 M30 202H790" stroke="#35445a"/>
+  <text class="label accent" x="32" y="94">PreToolUse</text>
+  <g class="step one">
+    <text x="32" y="131"><tspan class="muted">Read  </tspan><tspan x="112">.env</tspan></text>
+    <text x="342" y="131" class="deny">DENY (file.private)</text>
+  </g>
+  <g class="step two">
+    <text x="32" y="171"><tspan class="muted">Read  </tspan><tspan x="112">README.md</tspan></text>
+    <text x="342" y="171" class="pass">PASS <tspan class="muted">(silent)</tspan></text>
+  </g>
+  <text class="step three" x="32" y="242"><tspan class="accent">$ </tspan>claude-code-mcp-shield audit-config .mcp.json --format sarif</text>
+  <g class="step four">
+    <text class="muted" x="32" y="282">"results": [{</text>
+    <text x="54" y="312">"ruleId": <tspan class="accent">"config.npx"</tspan>, "level": <tspan class="warn">"warning"</tspan></text>
+    <text class="muted" x="32" y="342">}]</text>
+  </g>
+</svg>

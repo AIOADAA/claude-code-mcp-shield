@@ -1,0 +1,27 @@
+name: Claude Code MCP Shield
+description: Audit an MCP configuration offline with Python 3.10+
+inputs:
+  config-path:
+    description: Workspace-relative MCP configuration
+    default: .mcp.json
+  format:
+    description: text, json or sarif
+    default: sarif
+  fail-on:
+    description: high, medium, low or none
+    default: high
+  output-file:
+    description: Workspace-relative report path (stdout when empty)
+    default: ''
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        SHIELD_CONFIG: ${{ inputs.config-path }}
+        SHIELD_FORMAT: ${{ inputs.format }}
+        SHIELD_THRESHOLD: ${{ inputs.fail-on }}
+        SHIELD_OUTPUT: ${{ inputs.output-file }}
+      run: |
+        args=("$SHIELD_CONFIG" "$SHIELD_FORMAT" "$SHIELD_THRESHOLD" "$SHIELD_OUTPUT")
+        python3 -I -S "$GITHUB_ACTION_PATH/.github/action.py" "${args[@]}"

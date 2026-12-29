@@ -9,6 +9,8 @@ post-hook warns when a tool returns text that tries to give the model orders.
 Python 3.10+ · MIT · No runtime dependencies. Checks run offline.
 [Try the live simulator](https://aioadaa.github.io/claude-shield/).
 
+![claude-code-mcp-shield demo](assets/demo.svg)
+
 ## 10-second quickstart
 
 From a trusted checkout:
@@ -91,6 +93,20 @@ the pre-hook denies and the post-hook warns.
 | Tool responses | Nested text, invisible controls and instruction overrides | Warn after execution |
 | MCP configuration | Package pins, endpoints, credential markers and SHA-256 digests | Report findings and configuration drift |
 
+## Look up a rule
+
+```sh
+claude-code-mcp-shield rules
+claude-code-mcp-shield rules --json
+claude-code-mcp-shield explain file.private
+```
+
+`rules` lists each ID, layer, severity and summary. JSON includes a `count`
+and `rules` sorted by ID. `explain` gives the rationale, flagged and allowed
+examples, and a fix. An unknown ID returns 2. Hook severities are guidance;
+only configuration findings use `--fail-on`. For `config.url`, loopback HTTP
+is medium and other flagged endpoints are high.
+
 ## Review MCP changes
 
 ```sh
@@ -111,11 +127,39 @@ threshold. The default is `none` (report only). Legacy `--json` keeps exit 1
 on findings unless you set `--fail-on`. File or format errors return 2.
 Run `claude-code-mcp-shield doctor` for an offline self-check.
 
+## GitHub Action
+
+Add this job under `jobs:` in a workflow. The audit runs offline with Bash
+and Python 3.10+ (`python3`) and needs no package installation.
+
+```yaml
+  audit:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: AIOADAA/claude-code-mcp-shield@v1.2.0
+        with:
+          config-path: .mcp.json
+          format: sarif
+          fail-on: high
+          output-file: mcp.sarif
+```
+
+The first three inputs show their defaults. Choose `text`, `json` or `sarif`
+and `high`, `medium`, `low` or `none`. Omit `output-file` to print the report.
+Use workspace-relative paths without `..` or symlinks. When `output-file` points
+to an existing regular file (other than `config-path`), it atomically replaces
+that file. A finding at or above the threshold returns 1 after writing the
+report. Invalid inputs return 2. The Action does not upload the report.
+
 ## Releases
 
 CI builds an sdist and wheel, checks for zero runtime dependencies and runs
 `doctor` in a clean environment. Run the Release workflow manually to inspect
-the artifacts. Pushing a matching tag such as `v1.1.0` attaches both files to
+the artifacts. Pushing a matching tag such as `v1.2.0` attaches both files to
 a GitHub Release. Configure PyPI Trusted Publishing for `release.yml` before
 setting the repository variable `ENABLE_PYPI_PUBLISH` to `true`.
 

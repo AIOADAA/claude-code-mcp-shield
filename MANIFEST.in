@@ -1,0 +1,1 @@
+include action.yml .github/action.py assets/demo.svg
