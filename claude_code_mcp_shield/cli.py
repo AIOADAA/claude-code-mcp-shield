@@ -5,25 +5,23 @@ import sys
 from tempfile import TemporaryDirectory
 
 from . import __version__
-from .guards.mcp_config import audit_mcp_config, create_lock, parse_json, verify_lock
+from .guards.mcp_config import audit_mcp_config, create_lock, format_sarif, parse_json, verify_lock
 from .installer import atomic_write, update_settings
-from .policy import INVALID, evaluate_post, evaluate_pre
+from .policy import INVALID, evaluate_post, evaluate_pre, load_policy
 
 LIMIT = 2 * 1024 * 1024
 ERRORS = (ValueError, TypeError, OSError, RecursionError, OverflowError)
+SEVERITY = {'low': 1, 'medium': 2, 'high': 3, 'none': 4}
 
 
 def _hook(args):
     pre = args.action == 'hook-pre'
     try:
-        data = sys.stdin.buffer.read(LIMIT + 1)
-        if len(data) > LIMIT:
-            reason = 'input.size: event exceeds 2 MiB'
-        else:
-            event = parse_json(data.decode('utf-8-sig'))
-            reason = evaluate_pre(event, args.workspace) if pre else evaluate_post(event)
+        policy = load_policy(args.policy) if args.policy is not None else None
     except ERRORS:
-        reason = INVALID
+        reason = 'policy.invalid: cannot read or validate policy'
+    else:
+        reason = _evaluate_input(args, pre, policy)
     if not reason:
         return 0
     if pre and args.exit_code_2:
@@ -37,6 +35,17 @@ def _hook(args):
                   'additionalContext': '[claude-code-mcp-shield WARNING] ' + reason}
     print(json.dumps({'hookSpecificOutput': output}))
     return 0
+
+
+def _evaluate_input(args, pre, policy):
+    try:
+        data = sys.stdin.buffer.read(LIMIT + 1)
+        if len(data) > LIMIT:
+            return 'input.size: event exceeds 2 MiB'
+        event = parse_json(data.decode('utf-8-sig'))
+        return evaluate_pre(event, args.workspace, policy) if pre else evaluate_post(event)
+    except ERRORS:
+        return INVALID
 
 
 def _cases():
@@ -84,7 +93,8 @@ def main(argv=None):
     pre = commands.add_parser('hook-pre')
     pre.add_argument('--exit-code-2', action='store_true')
     pre.add_argument('--workspace')
-    commands.add_parser('hook-post')
+    pre.add_argument('--policy', type=Path)
+    commands.add_parser('hook-post').add_argument('--policy', type=Path)
     for action in ('install', 'uninstall'):
         p = commands.add_parser(action)
         p.add_argument('--scope', choices=('project', 'user'), default='project')
@@ -94,7 +104,10 @@ def main(argv=None):
         p = commands.add_parser(action)
         p.add_argument('path', type=Path)
         if action == 'audit-config':
-            p.add_argument('--json', action='store_true')
+            formats = p.add_mutually_exclusive_group()
+            formats.add_argument('--json', action='store_true')
+            formats.add_argument('--format', choices=('text', 'json', 'sarif'), default='text')
+            p.add_argument('--fail-on', choices=SEVERITY, help='minimum severity (default: none; legacy --json: low)')
         else:
             p.add_argument('--out' if action == 'lock' else '--lock', required=True, type=Path)
     commands.add_parser('doctor')
@@ -111,13 +124,16 @@ def main(argv=None):
             print(('Would update' if args.dry_run else 'Updated') if changed else 'Unchanged')
         elif action == 'audit-config':
             findings = audit_mcp_config(args.path)
-            if args.json:
+            if args.json or args.format == 'json':
                 print(json.dumps(findings))
+            elif args.format == 'sarif':
+                print(json.dumps(format_sarif(findings, str(args.path))))
             else:
                 for f in findings:
-                    print(f"{ascii(f['server'])}: {f['rule']}: {f['message']}")
+                    print(f"{ascii(f['server'])}: {f['severity']}: {f['rule']}: {f['message']}")
                 print(f'{len(findings)} findings')
-            return int(bool(findings))
+            threshold = args.fail_on or ('low' if args.json else 'none')
+            return int(any(SEVERITY[f['severity']] >= SEVERITY[threshold] for f in findings))
         elif action == 'lock':
             if args.out.resolve() == args.path.resolve():
                 raise ValueError('same file')

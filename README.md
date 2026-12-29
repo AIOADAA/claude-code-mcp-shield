@@ -60,6 +60,27 @@ denials to stderr with status 2. For file tools, `--workspace DIR` sets the
 boundary; otherwise the hook uses the event's `cwd` when present. `hook-post`
 returns warnings as `additionalContext` with status 0. Clean events print nothing.
 
+### Optional policy (v1.1.0)
+
+Append `--policy /absolute/path/policy.json` to each hook command. Keep the
+policy outside the writable project. All keys are optional:
+
+```json
+{
+  "allowed_hosts": ["docs.example.org"],
+  "extra_blocked_paths": ["internal/", "*.env"],
+  "allow_paths": ["fixtures/fake.env"]
+}
+```
+
+`allowed_hosts` limits WebFetch and MCP URLs to exact HTTPS hosts. Omit it to
+keep the default DNS checks; an empty list blocks all hosts. File rules match
+substrings or globs. An exact workspace-relative exception can override a file
+rule, but never a workspace escape, UNC/device path or null byte. With a policy
+and no workspace or event `cwd`, the hook uses its current directory.
+Missing or invalid policies (including unknown keys) trigger `policy.invalid`:
+the pre-hook denies and the post-hook warns.
+
 ## Five layers of defense
 
 | Layer | What it checks | Result |
@@ -74,15 +95,29 @@ returns warnings as `additionalContext` with status 0. Clean events print nothin
 
 ```sh
 claude-code-mcp-shield audit-config .mcp.json --json
+claude-code-mcp-shield audit-config .vscode/mcp.json --format sarif --fail-on high > mcp.sarif
 claude-code-mcp-shield lock .mcp.json --out mcp.lock.json
 claude-code-mcp-shield verify-lock .mcp.json --lock mcp.lock.json
 ```
 
-The same commands accept `claude_desktop_config.json`. Review the `mcpServers`
-map before creating a lock. The lock contains server names, a digest for each
-server and a whole-file digest over canonical JSON. Verification reports added,
-removed and modified servers. Findings or drift return 1; file or format errors
-return 2. Run `claude-code-mcp-shield doctor` for an offline self-check.
+All three commands read `mcpServers` (Claude Code, Claude Desktop, Cursor
+`.cursor/mcp.json`) and `servers` (VS Code). If both appear, each server name
+gets a section prefix. Locks record canonical SHA-256 digests for each server
+and the full config. `verify-lock` returns 1 for drift.
+
+`audit-config` supports `--format text` (default), `json` and SARIF 2.1.0
+(`sarif`). `--fail-on high|medium|low` returns 1 for findings at or above the
+threshold. The default is `none` (report only). Legacy `--json` keeps exit 1
+on findings unless you set `--fail-on`. File or format errors return 2.
+Run `claude-code-mcp-shield doctor` for an offline self-check.
+
+## Releases
+
+CI builds an sdist and wheel, checks for zero runtime dependencies and runs
+`doctor` in a clean environment. Run the Release workflow manually to inspect
+the artifacts. Pushing a matching tag such as `v1.1.0` attaches both files to
+a GitHub Release. Configure PyPI Trusted Publishing for `release.yml` before
+setting the repository variable `ENABLE_PYPI_PUBLISH` to `true`.
 
 ## Limitations
 
