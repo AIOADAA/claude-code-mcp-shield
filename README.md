@@ -6,7 +6,7 @@ Claude Code asks to read `.env`. The pre-hook denies the read. It stays silent
 for `README.md`, so Claude Code keeps its usual permission prompts. A separate
 post-hook warns when a tool returns text that tries to give the model orders.
 
-Python 3.10+ · MIT · No runtime dependencies. Checks run offline.
+Python 3.11+ · MIT · No runtime dependencies. Checks run offline.
 [Try the live simulator](https://aioadaa.github.io/claude-shield/).
 
 ![claude-code-mcp-shield demo](assets/demo.svg)
@@ -127,6 +127,32 @@ threshold. The default is `none` (report only). Legacy `--json` keeps exit 1
 on findings unless you set `--fail-on`. File or format errors return 2.
 Run `claude-code-mcp-shield doctor` for an offline self-check.
 
+## Team presets and reports
+
+```sh
+claude-code-mcp-shield presets --format json
+claude-code-mcp-shield scan .mcp.json .vscode/mcp.json --preset startup-balanced
+claude-code-mcp-shield check .mcp.json --preset strict-enterprise
+claude-code-mcp-shield report .mcp.json --format html --out audit.html
+claude-code-mcp-shield report .mcp.json --format markdown --out review.md
+claude-code-mcp-shield report .mcp.json --preset ci-readonly --format sarif --out audit.sarif
+```
+
+| Preset | Fail on | Behavior |
+|---|---|---|
+| `strict-enterprise` | medium | Requires exact npx/uvx pins. The host allowlist starts empty, blocking outbound URLs. |
+| `startup-balanced` | high | Warns on floating packages. Fails on detected credential exposure, unsafe shell commands and prompt injection. |
+| `ci-readonly` | high | Defaults to SARIF 2.1.0 for scans and checks. The pre-hook permits only Read, Glob and Grep. |
+
+Use `--preset NAME` or `--policy FILE` on scans, checks, reports and either hook.
+Custom policies can also set `fail_on`, `block_unpinned`, `read_only` and
+`check_shell_egress` (apply `allowed_hosts` to literal shell URLs in the pre-hook).
+Without a threshold, `scan` and `report` only report; `check` fails on high or
+critical findings. `--fail-on` overrides the threshold. Exit 1 means the gate
+failed; reports are still written. Exit 2 indicates invalid input or an I/O error.
+Reports mask recognized credentials and omit raw command arguments and environment values.
+Hooks keep their existing denial and warning behavior, independent of audit thresholds.
+
 ## GitHub Action
 
 Add this job under `jobs:` in a workflow. The audit runs offline with Bash
@@ -159,7 +185,7 @@ report. Invalid inputs return 2. The Action does not upload the report.
 
 CI builds an sdist and wheel, checks for zero runtime dependencies and runs
 `doctor` in a clean environment. Run the Release workflow manually to inspect
-the artifacts. Pushing a matching tag such as `v1.2.0` attaches both files to
+the artifacts. Pushing a matching tag such as `v1.3.0` attaches both files to
 a GitHub Release. Configure PyPI Trusted Publishing for `release.yml` before
 setting the repository variable `ENABLE_PYPI_PUBLISH` to `true`.
 

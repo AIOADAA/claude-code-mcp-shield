@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="820" height="380" viewBox="0 0 820 380" role="img" aria-labelledby="title desc">
-  <title id="title">claude-code-mcp-shield v1.2.0</title>
+  <title id="title">claude-code-mcp-shield v1.3.0</title>
   <desc id="desc">PreToolUse denies a read of .env and silently passes README.md. A SARIF audit reports an unpinned npx package.</desc>
   <style>
     text { font: 16px ui-monospace, Consolas, monospace; fill: #e2e8f0 }
@@ -16,7 +16,7 @@
   <g transform="translate(34 31)">
     <circle r="5" fill="#fb7185"/><circle cx="18" r="5" fill="#fbbf24"/><circle cx="36" r="5" fill="#34d399"/>
   </g>
-  <text x="410" y="37" text-anchor="middle">claude-code-mcp-shield <tspan class="accent">v1.2.0</tspan></text>
+  <text x="410" y="37" text-anchor="middle">claude-code-mcp-shield <tspan class="accent">v1.3.0</tspan></text>
   <path d="M1 60H819 M30 202H790" stroke="#35445a"/>
   <text class="label accent" x="32" y="94">PreToolUse</text>
   <g class="step one">

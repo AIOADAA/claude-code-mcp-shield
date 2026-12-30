@@ -31,6 +31,7 @@ def main():
         subprocess.run([python, '-m', 'pip', 'install', '--no-index', '--no-deps', wheel],
                        cwd=tmp, check=True)
         subprocess.run([python, '-I', '-m', 'claude_code_mcp_shield', 'doctor'], cwd=tmp, check=True)
+        subprocess.run([python, '-I', '-m', 'claude_code_mcp_shield', 'presets'], cwd=tmp, check=True)
         subprocess.run([python, '-I', '-m', 'claude_code_mcp_shield', 'rules', '--json'],
                        cwd=tmp, stdout=subprocess.DEVNULL, check=True)
 

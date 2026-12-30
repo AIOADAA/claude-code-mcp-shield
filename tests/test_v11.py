@@ -8,6 +8,7 @@ import unittest
 from unittest.mock import patch
 from urllib.parse import unquote
 
+from claude_code_mcp_shield import __version__
 from claude_code_mcp_shield.cli import main
 from claude_code_mcp_shield.guards.mcp_config import (
     audit_mcp_config, create_lock, format_sarif, verify_lock,
@@ -124,7 +125,7 @@ class AuditTests(Workspace):
         run = report['runs'][0]
         driver = run['tool']['driver']
         self.assertEqual('claude-code-mcp-shield', driver['name'])
-        self.assertEqual('1.2.0', driver['version'])
+        self.assertEqual(__version__, driver['version'])
         result = run['results'][0]
         self.assertEqual(driver['rules'][0]['id'], result['ruleId'])
         self.assertTrue(result['message']['text'])

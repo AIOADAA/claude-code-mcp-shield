@@ -1,0 +1,6 @@
+{
+  "allowed_hosts": [],
+  "check_shell_egress": true,
+  "block_unpinned": true,
+  "fail_on": "medium"
+}

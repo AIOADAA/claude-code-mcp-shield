@@ -4,10 +4,10 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "claude-code-mcp-shield"
-version = "1.2.0"
+version = "1.3.0"
 description = "Offline Claude Code tool hooks and MCP configuration checks"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{name = "Dohyeon Kim / AIOADAA"}]
@@ -16,7 +16,6 @@ classifiers = [
     "Environment :: Console",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3 :: Only",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
@@ -33,3 +32,6 @@ Simulator = "https://aioadaa.github.io/claude-shield/"
 
 [tool.setuptools.packages.find]
 include = ["claude_code_mcp_shield*"]
+
+[tool.setuptools.package-data]
+claude_code_mcp_shield = ["presets/*.json"]

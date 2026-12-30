@@ -1,1 +1,2 @@
 include action.yml .github/action.py assets/demo.svg
+include claude_code_mcp_shield/presets/*.json

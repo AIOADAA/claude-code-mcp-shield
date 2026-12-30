@@ -137,5 +137,5 @@ class DemoTests(unittest.TestCase):
             self.assertNotIn(node.tag.split('}')[-1], ('script', 'foreignObject', 'image'))
             for value in [*node.attrib.values(), node.text or '']:
                 self.assertNotRegex(value, r'https?://|url\(|@import')
-        for text in ('@keyframes', 'prefers-reduced-motion', 'file.private', 'v1.2.0', 'PASS', 'sarif'):
+        for text in ('@keyframes', 'prefers-reduced-motion', 'file.private', 'v1.3.0', 'PASS', 'sarif'):
             self.assertIn(text, ''.join(svg.itertext()))
